@@ -1,0 +1,17 @@
+CARTAS DE GARANTIA - BMI Guatemala (copia de PRODUCCION, 14-12-2026)
+
+force-app/   = exactamente lo que hay hoy en produccion (ultimo deploy 07-12-2026)
+  classes/
+    VOB_CartaPdfService (+Test)   genera el PDF y lo adjunta al caso
+    VOB_CartaFundamento (+Test)   guarda/lee el fundamento (Platform Cache, particion VOB)
+    VOB_CartaNegatoria  (+Test)   Carta Negatoria / Resolucion de reclamo
+    VOB_ExGratia        (+Test)   Notificacion pago Ex Gratia
+    VOB_Finiquito       (+Test)   Finiquito por fallecimiento
+  pages/
+    VOB_Carta_Negatoria_Gt, VOB_Carta_ExGratia_GT, VOB_Carta_Finiquito_GT
+
+pendiente-ExGratia-GTQ-a-Q/  = VOB_ExGratia con la conversion GTQ -> "Q".
+  NO esta en produccion todavia. Para subirla, copie esa clase sobre force-app\...\classes
+  y ejecute deploy.bat (primero en sandbox).
+
+deploy.bat = deploy con sf CLI corriendo los 5 tests.

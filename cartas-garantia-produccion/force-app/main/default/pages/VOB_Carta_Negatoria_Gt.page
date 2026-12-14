@@ -1,0 +1,270 @@
+<apex:page renderAs="pdf"
+    controller="VOB_CartaFundamento"
+    showHeader="false"
+    sidebar="false"
+    applyBodyTag="false"
+    applyHtmlTag="false"
+    standardStylesheets="false">
+<html>
+<head>
+<style type="text/css">
+    /* Mismo esquema de página que Ex Gratia: tamaño carta y pie fijo en cada hoja */
+    @page {
+        size: letter;
+        margin: 105px 34px 60px 34px;
+        @top-center {
+            content: element(header);
+            width: 100%;
+            vertical-align: bottom;
+            padding-bottom: 12px;
+        }
+        @bottom-center {
+            content: element(footer);
+        }
+    }
+    body { margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+
+    div.header {
+        position: running(header);
+        width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+    div.footer {
+        position: running(footer);
+        width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+    .pagenumber:before { content: counter(page); }
+    .pagecount:before  { content: counter(pages); }
+</style>
+</head>
+<body>
+
+  <!-- ======================== PIE DE PÁGINA: solo Rev. y número de página en cada hoja ======================== -->
+  <div class="footer">
+    <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; border-top:1px solid #cfd6e2;">
+      <tr>
+        <td style="text-align:left; font-size:7.5pt; color:#6b6f76;">
+          Rev. {!$CurrentPage.parameters.revisionText}
+        </td>
+        <td style="text-align:right; font-size:8pt; color:#6b6f76;">
+          Página <span class="pagenumber"/> de <span class="pagecount"/>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ======================== ENCABEZADO (banda azul): se repite en cada hoja ======================== -->
+  <div class="header">
+  <table width="100%" cellpadding="0" cellspacing="0"
+         style="width:100%; border-collapse:collapse; background:#2b579a; margin:0;">
+    <tr>
+      <td style="padding:14px 18px; vertical-align:middle;">
+        <span style="color:#ffffff; font-size:16pt; font-weight:bold;">RESOLUCIÓN DE RECLAMO</span>
+      </td>
+      <td style="padding:10px 18px; vertical-align:middle; text-align:right; width:150px;">
+        <apex:image value="{!$Resource.bmiguatemalapng}"
+                    alt="BMI" title="BMI"
+                    style="width:110px; height:auto;" />
+      </td>
+    </tr>
+  </table>
+  </div>
+
+<div style="width:100%; font-family:Arial, Helvetica, sans-serif; font-size:10pt; color:#333;">
+
+
+  <!-- ======================== DATOS DEL RECLAMO ======================== -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; margin:0 0 14px 0;">
+    <tr>
+      <td colspan="3" style="font-size:9pt; color:#1e5ea8; font-weight:bold;
+                             text-transform:uppercase; padding:6px 0;
+                             border-bottom:3px solid #1e5ea8;">
+        Datos del Reclamo
+      </td>
+    </tr>
+
+    <!-- Número de Póliza | Contratante -->
+    <tr>
+      <td style="width:49%; padding-top:10px; vertical-align:top;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Número de Póliza</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.policyNo}
+        </div>
+      </td>
+      <td style="width:2%;">&nbsp;</td>
+      <td style="width:49%; padding-top:10px; vertical-align:top;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Contratante</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.policyHolder}
+        </div>
+      </td>
+    </tr>
+
+    <!-- Nombre del Asegurado -->
+    <tr>
+      <td colspan="3" style="padding-top:10px;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Nombre del Asegurado (Titular)</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.insuredName}
+        </div>
+      </td>
+    </tr>
+
+    <!-- Nombre del Reclamante -->
+    <tr>
+      <td colspan="3" style="padding-top:10px;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Nombre del Reclamante</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.claimantName}
+        </div>
+      </td>
+    </tr>
+
+    <!-- Caso Reclamo | Número Reclamo -->
+    <tr>
+      <td style="padding-top:10px; vertical-align:top;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Caso Reclamo</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.claimCaseNumber}
+        </div>
+      </td>
+      <td>&nbsp;</td>
+      <td style="padding-top:10px; vertical-align:top;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Número Reclamo</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.claimNumber}
+        </div>
+      </td>
+    </tr>
+
+    <!-- Tipo de Reclamo | Agente  (CORREGIDO: antes esta fila tenía 5 celdas en una tabla de 3 columnas) -->
+    <tr>
+      <td style="padding-top:10px; vertical-align:top;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Tipo de Reclamo</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.claimType}
+        </div>
+      </td>
+      <td>&nbsp;</td>
+      <td style="padding-top:10px; vertical-align:top;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Agente</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.agentName}
+        </div>
+      </td>
+    </tr>
+
+    <!-- Fecha Emisión Notificación -->
+    <tr>
+      <td colspan="3" style="padding-top:10px;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Fecha Emisión Notificación</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.notificationDate}
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- ======================== RESOLUCIÓN ======================== -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; margin:0 0 12px 0;">
+    <tr>
+      <td style="font-size:9pt; color:#1e5ea8; font-weight:bold;
+                 text-transform:uppercase; padding:6px 0;
+                 border-bottom:3px solid #1e5ea8;">
+        Resolución
+      </td>
+    </tr>
+    <tr>
+      <td style="padding-top:12px; font-size:10pt; color:#333; line-height:1.5;">
+
+        <p style="margin:0 0 10px 0;"><b>Estimado asegurado y Agente de Seguro:</b></p>
+
+        <p style="margin:0 0 10px 0;">Reciba un cordial saludo.</p>
+
+        <p style="margin:0 0 10px 0;">
+          Por este medio nos referimos al reclamo presentado bajo el número de caso de reclamo
+          <b>{!$CurrentPage.parameters.claimCaseNumber}</b> y número de reclamo
+          <b>{!$CurrentPage.parameters.claimNumber}</b>, relacionado con
+          <b>{!$CurrentPage.parameters.claimType}</b> de la póliza
+          <b>{!$CurrentPage.parameters.policyNo}</b>.
+        </p>
+
+        <p style="margin:0 0 10px 0;">
+          Luego de efectuar el análisis correspondiente de la información, documentación y antecedentes
+          proporcionados, así como de las condiciones aplicables al caso, lamentamos informarle que no es
+          posible atender favorablemente su solicitud, por lo que el reclamo ha sido declinado.
+        </p>
+
+        <p style="margin:0 0 10px 0;">
+          Agradecemos la información proporcionada y la colaboración brindada durante el proceso de análisis.
+          Si requiere cualquier aclaración adicional respecto a esta resolución, con gusto estaremos atentos
+          a atender sus consultas a través de nuestros canales de servicio.
+        </p>
+
+      </td>
+    </tr>
+  </table>
+
+  <!-- ======================== FUNDAMENTO DE LA DECISIÓN ======================== -->
+  <!-- El texto se ajusta al ancho y, si es largo, continúa en las hojas siguientes
+       (con encabezado y pie repetidos). La firma va después y no se parte. -->
+  <div style="margin:0 0 14px 0;">
+  <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; text-transform:uppercase;
+              padding:6px 0; border-bottom:3px solid #1e5ea8; page-break-after:avoid;">
+    Fundamento de la Decisión
+  </div>
+  <div style="margin-top:10px; background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px;
+              font-size:10pt; color:#333; line-height:1.5; text-align:justify; word-wrap:break-word;">
+    <!-- El fundamento llega ya codificado desde el Apex (sin HTML del usuario).
+         VOB_CartaFundamento lo lee de Platform Cache, o de la URL si la caché no está disponible. -->
+    <apex:outputText escape="false" value="{!fundamento}" />
+  </div>
+  </div>
+
+  <!-- ======================== CIERRE: Atentamente → Fecha → Dirección ======================== -->
+  <div style="page-break-inside:avoid;">
+  <table width="100%" cellpadding="0" cellspacing="0"
+         style="border-collapse:collapse; margin:10px 0 8px 0; page-break-inside: avoid;">
+    <tr>
+      <td style="font-size:10pt; color:#333; line-height:1.5;">
+        <p style="margin:0 0 4px 0;">Sin otro particular,</p>
+        <p style="margin:0 0 18px 0;">Atentamente,</p>
+        <p style="margin:0; font-weight:bold;">{!IF(ISBLANK($CurrentPage.parameters.companyName), 'BMI Compañía de Seguros de Guatemala, S.A.', $CurrentPage.parameters.companyName)}</p>
+      </td>
+    </tr>
+  </table>
+
+  <table width="100%" cellpadding="0" cellspacing="0"
+         style="border-collapse:collapse; margin:6px 0 8px 0; page-break-inside: avoid;">
+    <tr>
+      <td style="width:40%; vertical-align:top;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; margin-bottom:4px;">Fecha</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333; text-align:center;">
+          {!$CurrentPage.parameters.letterDate}
+        </div>
+      </td>
+      <td style="width:60%;">&nbsp;</td>
+    </tr>
+  </table>
+
+  <!-- ======================== DIRECCIÓN DE GUATEMALA (último elemento del documento) ======================== -->
+  <div style="page-break-inside:avoid; margin-top:28px;">
+    <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+      <tr>
+        <td style="text-align:center; font-size:8pt; color:#6b6f76; line-height:1.4;
+                   border-top:1px solid #cfd6e2; padding-top:6px;">
+          BMI Compañía de Seguros de Guatemala, S.A.<br/>
+          15 Calle 1-11 Zona 10, Edificio TerraEsperanza, Nivel 3, Oficina 301<br/>
+          Ciudad de Guatemala, Guatemala<br/>
+          Tel. (502) 2501-2222 &#9679; Web: www.bmi.gt
+        </td>
+      </tr>
+    </table>
+  </div>
+  </div><!-- fin bloque de cierre -->
+
+</div>
+</body>
+</html>
+</apex:page>

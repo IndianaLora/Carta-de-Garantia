@@ -1,0 +1,349 @@
+<apex:page renderAs="pdf"
+    showHeader="false"
+    sidebar="false"
+    applyBodyTag="false"
+    applyHtmlTag="false"
+    standardStylesheets="false">
+<html>
+<head>
+<style type="text/css">
+    @page {
+        size: letter;
+        margin: 105px 34px 130px 34px;
+        @top-center {
+            content: element(header);
+            width: 100%;
+            vertical-align: bottom;
+            padding-bottom: 12px;
+        }
+        @bottom-center {
+            content: element(footer);
+            width: 100%;
+        }
+    }
+    body { margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+
+    div.header {
+        position: running(header);
+        width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+    div.footer {
+        position: running(footer);
+        width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+    .pagenumber:before { content: counter(page); }
+    .pagecount:before  { content: counter(pages); }
+
+    /* ===== Tabla de beneficiarios ===== */
+    table.ben {
+        border-collapse: collapse; width: 100%; font-size: 9.5pt; color: #333;
+        -fs-table-paginate: paginate;
+    }
+    table.ben th {
+        background: #0f4c6b; color: #ffffff; font-weight: bold; text-align: center;
+        border: 1px solid #9aa6b2; padding: 6px 4px; font-size: 9pt;
+    }
+    table.ben td { border: 1px solid #9aa6b2; padding: 6px; vertical-align: top; }
+    table.ben td.no {
+        background: #0f4c6b; color: #ffffff; text-align: center; vertical-align: middle; font-weight: bold;
+    }
+    table.ben tr { page-break-inside: avoid; }
+    table.firma { border-collapse: collapse; width: 100%; }
+    table.firma td { border: none; padding: 0; }
+    table.firma td.fecha-lbl {
+        background: #0f4c6b; color: #ffffff; font-weight: bold; font-size: 9pt;
+        padding: 4px 6px; width: 60px; border-bottom: 1px solid #9aa6b2;
+    }
+    table.firma td.fecha-val { border-bottom: 1px solid #9aa6b2; padding: 4px 6px; }
+    table.firma td.espacio { height: 90px; }
+</style>
+</head>
+<body>
+
+  <!-- ======================== PIE DE PÁGINA (se imprime abajo en cada hoja) ======================== -->
+  <div class="footer">
+    <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+      <tr>
+        <td style="text-align:center; font-size:8pt; color:#6b6f76; line-height:1.4;
+                   border-top:1px solid #cfd6e2; padding-top:6px;">
+          BMI Compañía de Seguros de Guatemala, S.A.<br/>
+          15 Calle 1-11 Zona 10, Edificio TerraEsperanza, Nivel 3, Oficina 301<br/>
+          Ciudad de Guatemala, Guatemala<br/>
+          Tel. (502) 2501-2222 &#9679; Web: www.bmi.gt
+        </td>
+      </tr>
+    </table>
+    <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; margin-top:6px;">
+      <tr>
+        <td style="text-align:left; font-size:7.5pt; color:#6b6f76;">
+          Rev. {!$CurrentPage.parameters.revisionText}
+        </td>
+        <td style="text-align:right; font-size:8pt; color:#6b6f76;">
+          Página <span class="pagenumber"/> de <span class="pagecount"/>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ======================== ENCABEZADO (banda azul): se repite en cada hoja ======================== -->
+  <div class="header">
+  <table width="100%" cellpadding="0" cellspacing="0"
+         style="width:100%; border-collapse:collapse; background:#2b579a; margin:0;">
+    <tr>
+      <td style="padding:14px 18px; vertical-align:middle;">
+        <span style="color:#ffffff; font-size:14pt; font-weight:bold;">FINIQUITO ACEPTACIÓN DE INDEMNIZACIÓN POR FALLECIMIENTO</span>
+      </td>
+      <td style="padding:10px 18px; vertical-align:middle; text-align:right; width:150px;">
+        <apex:image value="{!$Resource.bmiguatemalapng}"
+                    alt="BMI" title="BMI"
+                    style="width:110px; height:auto;" />
+      </td>
+    </tr>
+  </table>
+  </div>
+
+<div style="width:100%; font-family:Arial, Helvetica, sans-serif; font-size:10pt; color:#333;">
+
+
+  <!-- ======================== DATOS DEL RECLAMO ======================== -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; margin:0 0 14px 0;">
+    <tr>
+      <td colspan="3" style="font-size:9pt; color:#1e5ea8; font-weight:bold;
+                             text-transform:uppercase; padding:6px 0;
+                             border-bottom:3px solid #1e5ea8;">
+        Datos del Reclamo
+      </td>
+    </tr>
+
+    <!-- 1. Número de Póliza | Contratante -->
+    <tr>
+      <td style="width:49%; padding-top:10px; vertical-align:top;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Número de Póliza</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.policyNo}
+        </div>
+      </td>
+      <td style="width:2%;">&nbsp;</td>
+      <td style="width:49%; padding-top:10px; vertical-align:top;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Contratante</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.policyHolder}
+        </div>
+      </td>
+    </tr>
+
+    <!-- 2. Nombre Asegurado/a -->
+    <tr>
+      <td colspan="3" style="padding-top:10px;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Nombre Asegurado/a</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.insuredName}
+        </div>
+      </td>
+    </tr>
+
+    <!-- 3. Fecha emisión finiquito -->
+    <tr>
+      <td colspan="3" style="padding-top:10px;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Fecha emisión finiquito</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.issueDate}
+        </div>
+      </td>
+    </tr>
+
+    <!-- 4. Caso reclamo | Número Reclamo -->
+    <tr>
+      <td style="padding-top:10px; vertical-align:top;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Caso reclamo</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.claimCaseNumber}
+        </div>
+      </td>
+      <td>&nbsp;</td>
+      <td style="padding-top:10px; vertical-align:top;">
+        <div style="font-size:9pt; color:#1e5ea8; font-weight:bold; padding-bottom:4px;">Número Reclamo</div>
+        <div style="background:#eef2f7; border:1px solid #dfe3eb; padding:8px 10px; font-size:10pt; color:#333;">
+          {!$CurrentPage.parameters.claimNumber}
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- ======================== DECLARACIÓN DE ACEPTACIÓN Y FINIQUITO ======================== -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; margin:0 0 12px 0;">
+    <tr>
+      <td style="font-size:9pt; color:#1e5ea8; font-weight:bold;
+                 text-transform:uppercase; padding:6px 0;
+                 border-bottom:3px solid #1e5ea8;">
+        DECLARACIÓN DE ACEPTACIÓN Y FINIQUITO
+      </td>
+    </tr>
+    <tr>
+      <td style="padding-top:12px; font-size:10pt; color:#333; line-height:1.5; text-align:justify;">
+
+        <p style="margin:0 0 10px 0;">
+          Por medio del presente documento, el/los beneficiario/s abajo firmante/s manifiestan haber sido
+          informados por BMI Compañía de Seguros de Guatemala, S.A. sobre la resolución favorable del reclamo
+          presentado por el fallecimiento del asegurado antes identificado.
+        </p>
+
+        <p style="margin:0 0 10px 0;">
+          Asimismo, los beneficiarios declaran conocer y aceptar el porcentaje de participación y el monto de
+          indemnización aprobado a favor de cada uno, conforme a las condiciones de la póliza y al análisis
+          efectuado por la Compañía.
+        </p>
+
+        <p style="margin:0 0 6px 0;">La firma del presente documento constituye:</p>
+
+        <ul style="margin:0 0 10px 18px; padding:0;">
+          <li style="margin-bottom:5px;">La aceptación expresa, voluntaria e irrevocable del monto de indemnización aprobado para cada beneficiario.</li>
+          <li style="margin-bottom:5px;">La conformidad de los beneficiarios con la distribución de la suma asegurada detallada en el presente documento.</li>
+          <li style="margin-bottom:5px;">La autorización para que BMI Compañía de Seguros de Guatemala S.A. continúe con el proceso administrativo de liberación y pago de la indemnización correspondiente.</li>
+          <li style="margin-bottom:5px;">La constancia de que los beneficiarios han revisado la información contenida en el presente finiquito y no tienen objeción respecto a los montos aprobados que les corresponden.</li>
+          <li style="margin-bottom:5px;">El otorgamiento del más amplio finiquito a favor de BMI Compañía de Seguros de Guatemala S.A., una vez efectuado el pago de las cantidades aquí detalladas, respecto de cualquier reclamación relacionada con la indemnización derivada del presente siniestro y correspondiente a la participación de cada beneficiario.</li>
+        </ul>
+
+        <p style="margin:0 0 10px 0;">
+          Se deja constancia de que el presente documento constituye un requisito indispensable para el inicio
+          del proceso de liberación de pago por parte de la Compañía.
+        </p>
+
+      </td>
+    </tr>
+  </table>
+
+  <!-- ======================== DETALLE DE BENEFICIARIOS, ACEPTACIÓN Y FIRMA (inicia en hoja nueva) ======================== -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; margin:0 0 10px 0; page-break-before: always;">
+    <tr>
+      <td style="font-size:9pt; color:#1e5ea8; font-weight:bold;
+                 text-transform:uppercase; padding:6px 0;
+                 border-bottom:3px solid #1e5ea8;">
+        DETALLE DE BENEFICIARIOS E INDEMNIZACIÓN APROBADA, ACEPTACIÓN Y FIRMA DE BENEFICIARIOS
+      </td>
+    </tr>
+  </table>
+
+  <p style="margin:0 0 12px 0; font-size:10pt; line-height:1.5; text-align:justify;">
+    Los abajo firmantes declaramos que hemos leído, comprendido y aceptado íntegramente el contenido del
+    presente finiquito, así como el monto de indemnización que corresponde a cada uno.
+  </p>
+
+  <!-- FR01: solo se muestran las filas de beneficiarios con nombre, con numeración consecutiva.
+       Máximo 5 beneficiarios, igual que MAX_BENEFICIARIOS en VOB_Finiquito. -->
+  <table class="ben" cellpadding="0" cellspacing="0" style="margin:0 0 14px 0;">
+    <thead>
+      <tr>
+        <th style="width:34px;">No.</th>
+        <th>Nombre Completo del Beneficiario</th>
+        <th style="width:70px;">%</th>
+        <th style="width:110px;">Monto<br/>Aprobado<apex:outputText rendered="{!NOT(ISBLANK(TRIM($CurrentPage.parameters.currency)))}" value=" ({!$CurrentPage.parameters.currency})" /></th>
+        <th style="width:190px;">Firma</th>
+      </tr>
+    </thead>
+    <tbody>
+
+    <!-- Beneficiario 1: solo se muestra si tiene nombre; el número es consecutivo -->
+    <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(TRIM($CurrentPage.parameters.ben1Name)))}">
+    <tr>
+      <td class="no">{!TEXT(1)}.</td>
+      <td>{!$CurrentPage.parameters.ben1Name}</td>
+      <td style="text-align:center;">{!$CurrentPage.parameters.ben1Pct}</td>
+      <td style="text-align:right;">{!$CurrentPage.parameters.ben1Amount}</td>
+      <td style="padding:0;">
+        <table class="firma" cellpadding="0" cellspacing="0">
+          <tr><td class="fecha-lbl">Fecha:</td><td class="fecha-val">&nbsp;</td></tr>
+          <tr><td colspan="2" class="espacio">&nbsp;</td></tr>
+        </table>
+      </td>
+    </tr>
+    </apex:outputPanel>
+
+    <!-- Beneficiario 2: solo se muestra si tiene nombre; el número es consecutivo -->
+    <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(TRIM($CurrentPage.parameters.ben2Name)))}">
+    <tr>
+      <td class="no">{!TEXT(IF(ISBLANK(TRIM($CurrentPage.parameters.ben1Name)), 0, 1) + 1)}.</td>
+      <td>{!$CurrentPage.parameters.ben2Name}</td>
+      <td style="text-align:center;">{!$CurrentPage.parameters.ben2Pct}</td>
+      <td style="text-align:right;">{!$CurrentPage.parameters.ben2Amount}</td>
+      <td style="padding:0;">
+        <table class="firma" cellpadding="0" cellspacing="0">
+          <tr><td class="fecha-lbl">Fecha:</td><td class="fecha-val">&nbsp;</td></tr>
+          <tr><td colspan="2" class="espacio">&nbsp;</td></tr>
+        </table>
+      </td>
+    </tr>
+    </apex:outputPanel>
+
+    <!-- Beneficiario 3: solo se muestra si tiene nombre; el número es consecutivo -->
+    <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(TRIM($CurrentPage.parameters.ben3Name)))}">
+    <tr>
+      <td class="no">{!TEXT(IF(ISBLANK(TRIM($CurrentPage.parameters.ben1Name)), 0, 1) + IF(ISBLANK(TRIM($CurrentPage.parameters.ben2Name)), 0, 1) + 1)}.</td>
+      <td>{!$CurrentPage.parameters.ben3Name}</td>
+      <td style="text-align:center;">{!$CurrentPage.parameters.ben3Pct}</td>
+      <td style="text-align:right;">{!$CurrentPage.parameters.ben3Amount}</td>
+      <td style="padding:0;">
+        <table class="firma" cellpadding="0" cellspacing="0">
+          <tr><td class="fecha-lbl">Fecha:</td><td class="fecha-val">&nbsp;</td></tr>
+          <tr><td colspan="2" class="espacio">&nbsp;</td></tr>
+        </table>
+      </td>
+    </tr>
+    </apex:outputPanel>
+
+    <!-- Beneficiario 4: solo se muestra si tiene nombre; el número es consecutivo -->
+    <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(TRIM($CurrentPage.parameters.ben4Name)))}">
+    <tr>
+      <td class="no">{!TEXT(IF(ISBLANK(TRIM($CurrentPage.parameters.ben1Name)), 0, 1) + IF(ISBLANK(TRIM($CurrentPage.parameters.ben2Name)), 0, 1) + IF(ISBLANK(TRIM($CurrentPage.parameters.ben3Name)), 0, 1) + 1)}.</td>
+      <td>{!$CurrentPage.parameters.ben4Name}</td>
+      <td style="text-align:center;">{!$CurrentPage.parameters.ben4Pct}</td>
+      <td style="text-align:right;">{!$CurrentPage.parameters.ben4Amount}</td>
+      <td style="padding:0;">
+        <table class="firma" cellpadding="0" cellspacing="0">
+          <tr><td class="fecha-lbl">Fecha:</td><td class="fecha-val">&nbsp;</td></tr>
+          <tr><td colspan="2" class="espacio">&nbsp;</td></tr>
+        </table>
+      </td>
+    </tr>
+    </apex:outputPanel>
+
+    <!-- Beneficiario 5: solo se muestra si tiene nombre; el número es consecutivo -->
+    <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(TRIM($CurrentPage.parameters.ben5Name)))}">
+    <tr>
+      <td class="no">{!TEXT(IF(ISBLANK(TRIM($CurrentPage.parameters.ben1Name)), 0, 1) + IF(ISBLANK(TRIM($CurrentPage.parameters.ben2Name)), 0, 1) + IF(ISBLANK(TRIM($CurrentPage.parameters.ben3Name)), 0, 1) + IF(ISBLANK(TRIM($CurrentPage.parameters.ben4Name)), 0, 1) + 1)}.</td>
+      <td>{!$CurrentPage.parameters.ben5Name}</td>
+      <td style="text-align:center;">{!$CurrentPage.parameters.ben5Pct}</td>
+      <td style="text-align:right;">{!$CurrentPage.parameters.ben5Amount}</td>
+      <td style="padding:0;">
+        <table class="firma" cellpadding="0" cellspacing="0">
+          <tr><td class="fecha-lbl">Fecha:</td><td class="fecha-val">&nbsp;</td></tr>
+          <tr><td colspan="2" class="espacio">&nbsp;</td></tr>
+        </table>
+      </td>
+    </tr>
+    </apex:outputPanel>
+
+    <!-- Sin beneficiarios registrados: una fila en blanco para llenar a mano -->
+    <apex:outputPanel layout="none" rendered="{!AND(ISBLANK(TRIM($CurrentPage.parameters.ben1Name)), ISBLANK(TRIM($CurrentPage.parameters.ben2Name)), ISBLANK(TRIM($CurrentPage.parameters.ben3Name)), ISBLANK(TRIM($CurrentPage.parameters.ben4Name)), ISBLANK(TRIM($CurrentPage.parameters.ben5Name)))}">
+    <tr>
+      <td class="no">1.</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td style="padding:0;">
+        <table class="firma" cellpadding="0" cellspacing="0">
+          <tr><td class="fecha-lbl">Fecha:</td><td class="fecha-val">&nbsp;</td></tr>
+          <tr><td colspan="2" class="espacio">&nbsp;</td></tr>
+        </table>
+      </td>
+    </tr>
+    </apex:outputPanel>
+
+    </tbody>
+  </table>
+</div>
+</body>
+</html>
+</apex:page>
